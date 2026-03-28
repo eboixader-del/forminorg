@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulación y Nomenclatura 4º ESO</title>
+    <meta name="description" content="Aprende y practica formulación inorgánica para 4º de la ESO de forma interactiva.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="particle-container" class="no-print"></div>
+    <div class="app-container no-print">
+        
+        <!-- HEADER -->
+        <header id="mainHeader" class="glass-panel main-header hidden">
+            <div>
+                <h1>Formulación <span class="accent-text">Inorgánica</span></h1>
+                <p id="studentGreeting" class="subtitle">Entrenamiento para 4º de ESO</p>
+            </div>
+            <div class="stats-panel">
+                <div class="stat">
+                    <span class="stat-label">Tiempo</span>
+                    <span id="timerDisplay" class="stat-value">00:00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Puntos</span>
+                    <span id="scoreDisplay" class="stat-value">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Racha</span>
+                    <span id="streakDisplay" class="stat-value streak-glow">0 🔥</span>
+                </div>
+                <button class="finish-btn" onclick="app.endSession()">Finalizar y PDF</button>
+            </div>
+        </header>
+
+        <!-- WELCOME / REGISTRATION PAGE -->
+        <section id="welcomeSection" class="glass-panel section-container">
+            <h2>Identificación de Agentes</h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem;">Por motivos de Protección de Datos (LOPD), usa un seudónimo secreto.</p>
+            
+            <form id="registrationForm" class="registration-form" onsubmit="app.registerStudent(event)">
+                <div class="input-group">
+                    <label for="studentName">Nombre en clave del Agente</label>
+                    <input type="text" id="studentName" required autocomplete="off" placeholder="Ej: Agente 007, Heisenberg...">
+                </div>
+                <div class="input-group">
+                    <label for="studentClass">Facción / Grupo</label>
+                    <input type="text" id="studentClass" required placeholder="Ej: 4º ESO B">
+                </div>
+                <button type="submit" class="game-btn submit" style="width: 100%; margin-top: 1rem;">Comenzar Misión</button>
+            </form>
+        </section>
+
+        <!-- MAIN MENU (Mode Selection) -->
+        <section id="menuSection" class="glass-panel section-container hidden">
+            <h2>Elige tu desafío</h2>
+            <div class="menu-grid">
+                <button class="menu-btn primary-btn" onclick="app.startGame('formulaToName')">
+                    <div class="btn-icon">📝</div>
+                    <div class="btn-content">
+                        <h3>Nomenclatura</h3>
+                        <p>Dada la fórmula, escribe el nombre</p>
+                    </div>
+                </button>
+                <button class="menu-btn secondary-btn" onclick="app.startGame('nameToFormula')">
+                    <div class="btn-icon">🧪</div>
+                    <div class="btn-content">
+                        <h3>Formulación</h3>
+                        <p>Dado el nombre, escribe la fórmula</p>
+                    </div>
+                </button>
+                <button class="menu-btn tertiary-btn" onclick="app.showStudyMode()">
+                    <div class="btn-icon">📚</div>
+                    <div class="btn-content">
+                        <h3>Lista de Compuestos</h3>
+                        <p>Repasa antes de jugar</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- GAME AREA -->
+        <section id="gameSection" class="glass-panel section-container hidden">
+            <div class="game-header">
+                <button class="icon-btn" onclick="app.returnToMenu()" title="Volver al menú">↩️ Volver al Menú</button>
+                <h2 id="gameModeTitle">Modo Juego</h2>
+            </div>
+            
+            <div class="question-container">
+                <p>¿Cuál es la respuesta para esta <span id="questionTypeLabel">fórmula</span>?</p>
+                <div id="questionDisplay" class="question-display">H₂O</div>
+                <div id="feedbackBubble" class="feedback-bubble hidden">¡Correcto!</div>
+            </div>
+
+            <div class="input-container">
+                <input type="text" id="answerInput" placeholder="Escribe aquí tu respuesta..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                
+                <div id="formulaHelpers" class="formula-helpers hidden">
+                    <p class="hint">Escribe los números normalmente, la app los convierte en subíndices (ej: H2O ▶ H₂O)</p>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="submitBtn" class="game-btn submit">Comprobar</button>
+                    <button id="nextBtn" class="game-btn next hidden">Siguiente ➡️</button>
+                </div>
+            </div>
+
+            <div id="solutionContainer" class="solution-container hidden">
+                <h3>Respuestas admitidas:</h3>
+                <ul id="solutionList"></ul>
+            </div>
+        </section>
+
+        <!-- STUDY LIST -->
+        <section id="studySection" class="glass-panel section-container hidden">
+             <div class="game-header">
+                <button class="icon-btn" onclick="app.returnToMenu()">↩️ Volver al Menú</button>
+                <h2>Lista de Estudio</h2>
+            </div>
+            <div class="study-list-wrapper">
+                <table class="study-table">
+                    <thead>
+                        <tr>
+                            <th>Fórmula</th>
+                            <th>Nombres (Sist. / Stock / Trad.)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studyTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- PRINTABLE REPORT -->
+    <div id="reportSection" class="report-section hidden-screen">
+        <div class="report-header">
+            <h2>Informe de Laboratorio: Formulación Inorgánica</h2>
+            <div class="report-meta">
+                <p><strong>Agente:</strong> <span id="reportName"></span></p>
+                <p><strong>Grupo:</strong> <span id="reportClass"></span></p>
+                <p><strong>Fecha:</strong> <span id="reportDate"></span></p>
+            </div>
+            <div class="report-stats">
+                <div class="r-stat">
+                    <span>Tiempo Total</span>
+                    <strong id="reportTime"></strong>
+                </div>
+                <div class="r-stat">
+                    <span>Puntuación</span>
+                    <strong id="reportScore"></strong>
+                </div>
+                <div class="r-stat">
+                    <span>Precisión</span>
+                    <strong id="reportAccuracy"></strong>
+                </div>
+            </div>
+        </div>
+        
+        <div class="report-feedback">
+            <h3>Feedback del Sistema</h3>
+            <p id="reportFeedbackText"></p>
+        </div>
+
+        <div class="report-log">
+            <h3>Historial de Intentos</h3>
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>Nº</th>
+                        <th>Pregunta</th>
+                        <th>Tu Respuesta</th>
+                        <th>Resultado</th>
+                        <th>Respuesta Correcta</th>
+                    </tr>
+                </thead>
+                <tbody id="reportTableBody">
+                    <!-- Registros dinámicos -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="report-footer">
+            <p>Informe confidencial generado por la App de Nomenclatura (4º ESO)</p>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
